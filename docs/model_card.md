@@ -16,13 +16,17 @@
 
 **Selection rule.** Lowest MAE wins. A more complex method is added to the comparison only if it can be tested the same way, and is used only if it beats the baselines.
 
-**Results (official basket, Oct 2025 – Sep 2026).**
+**Results (official basket, Dec 2025 – Nov 2026).**
 
 | Method | MAE, p.p. | RMSE, p.p. |
 |---|---|---|
-| 12-month mean | 0.196 | 0.266 |
-| Naive | 0.263 | 0.361 |
-| Seasonal naive | 0.330 | 0.495 |
+| 12-month mean | 0.256 | 0.340 |
+| Naive | 0.320 | 0.407 |
+| Seasonal naive | 0.334 | 0.511 |
+
+Previous run (Oct 2025 – Sep 2026): 12-month mean 0.196 / 0.266, naive 0.263 / 0.361, seasonal naive 0.330 / 0.495. The November 2026 jump (+1.2% m/m, gas prices) raised all errors.
+
+**Out-of-sample check.** October 2026 forecast +0.52% (95%: 0.00% .. +1.04%), actual +0.62%: error −0.10 p.p., inside the band.
 
 **Uncertainty.** 95% band = ±1.96 · RMSE · √h around the cumulative forecast.
 

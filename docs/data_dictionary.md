@@ -31,7 +31,7 @@ The September 2026 release does not print headline `ytd` in the division table, 
 
 ## `data/processed/cpi_divisions.csv`
 
-Monthly index level by division. **December 2024 = 100.** One row per month, Aug 2024 – Sep 2026, no gaps.
+Monthly index level by division. **December 2024 = 100.** One row per month, Aug 2024 – Nov 2026, no gaps.
 
 | Column | Division (EN) | Раздел (RU) |
 |---|---|---|
@@ -66,4 +66,4 @@ Levels are not chained from month-on-month values, so rounding errors do not acc
 | `division` | Division id |
 | `weight_pct` | Estimated share of the division in the official CPI basket, 2026, % (sums to 100) |
 
-Estimated as `contribution_ytd / (ytd − 100)` from the September 2026 release, then normalised. Not an official publication.
+Estimated as `contribution_ytd / (ytd − 100)` from the latest release of the current year (November 2026), then normalised. Not an official publication.
