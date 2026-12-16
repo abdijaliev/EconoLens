@@ -84,12 +84,14 @@ def main() -> None:
 
     # Estimated official weights: weight = contribution / (division change since December)
     contrib = pd.read_csv(RAW_CONTRIBUTIONS, dtype={"release_month": str})
-    c = contrib[contrib["release_month"] == "2026-09"].set_index("division")["contribution_pp"].reindex(DIVISION_IDS)
-    w = c / (ytd.loc["2026-09"] - 100)
+    # use the latest release of the current year: larger changes since December mean less rounding error
+    latest = max(m for m in contrib["release_month"] if m.startswith("2026"))
+    c = contrib[contrib["release_month"] == latest].set_index("division")["contribution_pp"].reindex(DIVISION_IDS)
+    w = c / (ytd.loc[latest] - 100)
     w = (w / w.sum() * 100).round(1)
     w.iloc[0] = round(w.iloc[0] + 100 - w.sum(), 1)
     pd.DataFrame({"division": DIVISION_IDS, "weight_pct": w.values}).to_csv(WEIGHTS, index=False)
-    print("Estimated 2026 weights, %:", {k: float(v) for k, v in zip(DIVISION_IDS, w.values)})
+    print(f"Estimated 2026 weights from {latest} release, %:", {k: float(v) for k, v in zip(DIVISION_IDS, w.values)})
 
 
 if __name__ == "__main__":
