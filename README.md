@@ -6,7 +6,7 @@ Official inflation is an average. A household that spends half its budget on foo
 
 Live demo: https://abdijaliev.github.io/EconoLens/
 
-> Status: MVP. Data through September 2026. The explanation layer is template-based for now; an LLM layer is planned (see [Roadmap](#roadmap)).
+> Status: MVP. Data through November 2026. Explanations are template-based, with optional AI explanations (Claude API through a small proxy, every number checked against the calculation).
 
 ## Research question
 
@@ -31,9 +31,9 @@ The Agency publishes CPI only as PDF releases, so the series is rebuilt from the
 
 | File | Content |
 |---|---|
-| `data/raw/stat_uz_cpi_releases.csv` | Values exactly as printed in 14 releases (Aug 2025 – Sep 2026): month-on-month, since December, year-on-year, with the source URL of every row. |
+| `data/raw/stat_uz_cpi_releases.csv` | Values exactly as printed in 16 releases (Aug 2025 – Nov 2026): month-on-month, since December, year-on-year, with the source URL of every row. |
 | `data/raw/stat_uz_contributions.csv` | Published contributions of each division to headline CPI (p.p.). |
-| `data/processed/cpi_divisions.csv` | Monthly index levels by division, **Aug 2024 – Sep 2026, Dec 2024 = 100**. Built by `scripts/build_series.py`. |
+| `data/processed/cpi_divisions.csv` | Monthly index levels by division, **Aug 2024 – Nov 2026, Dec 2024 = 100**. Built by `scripts/build_series.py`. |
 | `data/processed/official_weights_estimated.csv` | Estimated official basket weights for 2026. |
 
 See [`docs/data_dictionary.md`](docs/data_dictionary.md) for every column and the construction rules.
@@ -42,7 +42,7 @@ See [`docs/data_dictionary.md`](docs/data_dictionary.md) for every column and th
 
 - The month-on-month chain agrees with the "since December" values in every release (within 0.15 p.p., the rounding of the releases).
 - August and September 2025, computed in two independent ways, agree within 0.12 p.p.
-- Headline CPI recomputed with the estimated weights differs from the published figure by at most 0.1 p.p. (Sep 2026: 6.33% vs 6.4% published).
+- Headline CPI recomputed with the estimated weights differs from the published figure by at most 0.1 p.p. (Nov 2026: 7.03% vs 7.0% published; Sep 2026: 6.33% vs 6.4%).
 
 ## Methodology
 
@@ -58,22 +58,24 @@ real wage growth         = (1 + nominal growth) / (1 + π) − 1
 
 The formula `Σ w·p_t / Σ w·p_0` is correct only when `w` are *quantities*, which is why it is not used here.
 
-**Official weights.** The Agency does not publish division weights in its releases. They are estimated from published contributions: `weight_i = contribution_i / (division change since December)`, using the September 2026 release. Precision is about ±0.5 p.p. for large divisions.
+**Official weights.** The Agency does not publish division weights in its releases. They are estimated from published contributions: `weight_i = contribution_i / (division change since December)`, using the latest release of the year (November 2026). Precision is about ±0.5 p.p. for large divisions.
 
 **Forecast.** Methods: naive (last month), seasonal naive (same month last year), 12-month mean. Each is tested with walk-forward validation on the last 12 months (one step ahead, no random splits). The method with the lowest MAE is used; a complex model is never chosen unless it beats the baselines. The 95% band is ±1.96 · RMSE · √h.
 
 ## Results so far
 
-From `python scripts/run_analysis.py` (12 months to September 2026, example baskets):
+From `python scripts/run_analysis.py` (12 months to November 2026, example baskets):
 
 | Basket | Inflation | Gap vs official |
 |---|---|---|
-| Official (estimated weights) | 6.33% | – |
-| Student (example) | 6.23% | −0.10 p.p. |
-| Family with children (example) | 6.38% | +0.06 p.p. |
-| Pensioner (example) | 6.62% | +0.29 p.p. (mostly housing & utilities, +11.8% y/y) |
+| Official (estimated weights) | 7.03% | – |
+| Student (example) | 6.82% | −0.20 p.p. |
+| Family with children (example) | 7.17% | +0.15 p.p. |
+| Pensioner (example) | 7.68% | +0.65 p.p. (mostly housing & utilities, +17.8% y/y after the November gas price rise) |
 
-Forecast backtest (official basket): 12-month mean MAE 0.196 p.p., naive 0.263 p.p., seasonal naive 0.330 p.p.
+Forecast backtest (official basket, Dec 2025 – Nov 2026): 12-month mean MAE 0.256 p.p., naive 0.320 p.p., seasonal naive 0.334 p.p. The errors grew compared with the September run because the November jump (+1.2%, mostly liquefied gas) is hard for any simple method.
+
+Out-of-sample check: the forecast published in October 2026 for October was +0.52% (95% band 0.00% .. +1.04%); the actual change of the official basket was +0.62% (published headline +0.6%). Error −0.10 p.p., inside the band. See the forecast log in [CHANGELOG.md](CHANGELOG.md).
 
 The example baskets are illustrations, not survey data. Real household baskets will come from the user survey.
 
